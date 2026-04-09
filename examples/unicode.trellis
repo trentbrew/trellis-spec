@@ -1,0 +1,127 @@
+// unicode.trellis — Covers: Edge cases (i18n, special characters, UTF-8)
+//
+// Demonstrates that .trellis handles the full Unicode range:
+// CJK characters, Arabic script, emoji, accented Latin, Cyrillic,
+// special punctuation, and multi-byte sequences.
+
+@namespace i18n https://trellis.computer/ns/i18n
+
+// ── CJK (Chinese, Japanese, Korean) ────────────────────────────────────────
+
+[person:tanaka]
+  type   "Person"
+  name   "田中太郎"
+  nameEn "Taro Tanaka"
+  bio    "東京でソフトウェアエンジニアとして働いています"
+  city   "東京"
+
+[person:li-wei]
+  type   "Person"
+  name   "李伟"
+  nameEn "Li Wei"
+  bio    "北京大学计算机科学博士"
+  city   "北京"
+
+[person:kim]
+  type   "Person"
+  name   "김민수"
+  nameEn "Kim Minsu"
+  bio    "서울에서 프론트엔드 개발자로 일하고 있습니다"
+  city   "서울"
+
+// ── Arabic and Hebrew (RTL) ─────────────────────────────────────────────────
+
+[person:fatima]
+  type   "Person"
+  name   "فاطمة الزهراء"
+  nameEn "Fatima Al-Zahra"
+  bio    "مهندسة برمجيات في دبي"
+  city   "دبي"
+
+[person:yael]
+  type   "Person"
+  name   "יעל כהן"
+  nameEn "Yael Cohen"
+  bio    "מפתחת תוכנה בתל אביב"
+  city   "תל אביב"
+
+// ── Accented Latin ──────────────────────────────────────────────────────────
+
+[person:jose]
+  type   "Person"
+  name   "José García López"
+  nameEn "Jose Garcia Lopez"
+  bio    "Desarrollador full-stack en Ciudad de México"
+  city   "Ciudad de México"
+
+[person:francois]
+  type   "Person"
+  name   "François Müller"
+  nameEn "Francois Mueller"
+  bio    "Ingénieur logiciel à Zürich, spécialisé en données"
+  city   "Zürich"
+
+[person:bjorn]
+  type   "Person"
+  name   "Björn Ångström"
+  nameEn "Bjorn Angstrom"
+  bio    "Systemutvecklare i Malmö"
+  city   "Malmö"
+
+// ── Cyrillic ────────────────────────────────────────────────────────────────
+
+[person:natasha]
+  type   "Person"
+  name   "Наташа Петрова"
+  nameEn "Natasha Petrova"
+  bio    "Разработчик программного обеспечения в Москве"
+  city   "Москва"
+
+// ── Emoji and Symbols ───────────────────────────────────────────────────────
+
+[org:rocket-labs]
+  type   "Organization"
+  name   "🚀 Rocket Labs"
+  motto  "To infinity ∞ and beyond! ✨"
+  tags   "🌍 global", "💻 tech", "🤖 AI"
+
+[proj:world-hello]
+  type         "Project"
+  name         "🌐 World Hello"
+  description  "Localization project — supports 日本語, العربية, 한국어, and more"
+  status       "active"
+
+// ── Special Characters in Values ────────────────────────────────────────────
+
+[doc:special-chars]
+  type         "Document"
+  title        "Edge Case Characters"
+  mathExpr     "∑(x²) = n(n+1)(2n+1)/6"
+  currency     "€1,234.56 · £987.65 · ¥100,000 · ₹50,000"
+  arrows       "← → ↑ ↓ ↔ ⇐ ⇒"
+  dashes       "en–dash, em—dash, minus−sign"
+  quotes       "\"double\" 'single' «guillemets» „German" 「Japanese」"
+  copyright    "© 2024 Trellis™ — All rights reserved®"
+
+// ── Escape Sequences ────────────────────────────────────────────────────────
+
+[doc:escapes]
+  type     "Document"
+  title    "Escape Sequence Test"
+  newlines "line one\nline two\nline three"
+  tabs     "col1\tcol2\tcol3"
+  quotes   "she said \"hello world\""
+  backslash "path: C:\\Users\\test\\file.txt"
+  mixed    "tab\there\nnewline\nand a quote: \""
+
+// ── Links across scripts ────────────────────────────────────────────────────
+
+(person:tanaka    colleague  person:kim)
+(person:li-wei    colleague  person:tanaka)
+(person:fatima    colleague  person:yael)
+(person:jose      colleague  person:francois)
+(person:bjorn     colleague  person:natasha)
+(person:tanaka    worksFor   org:rocket-labs)
+(person:li-wei    worksFor   org:rocket-labs)
+(person:kim       worksFor   org:rocket-labs)
+(person:fatima    worksFor   org:rocket-labs)

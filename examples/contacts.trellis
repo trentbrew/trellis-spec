@@ -1,0 +1,95 @@
+// contacts.trellis — Covers: Primitives, Identity, Links
+//
+// Demonstrates every value type (string, number, boolean, null),
+// every entity ID form (simple slug, namespaced, indexed :001),
+// and every link pattern (one-to-one, one-to-many, many-to-many).
+
+@namespace entities https://trellis.computer/ns/entities
+@schema https://trellis.computer/schemas/contacts.trellis
+
+// ── People ──────────────────────────────────────────────────────────────────
+
+[person:sarah]
+  type        "Person"
+  name        "Sarah Chen"
+  email       "sarah@creativeagency.com"
+  role        "Project Manager"
+  skills      "Project Management", "Client Relations", "Agile", "Scrum"
+  rate        95                            // hourly rate in USD
+  capacity    40                            // hours per week
+  active      true
+  middleName  null                          // explicitly absent
+  bio         "Senior PM with 8+ years\nexperience in design agencies"
+
+[person:marcus:001]
+  type        "Person"
+  name        "Marcus Rodriguez"
+  email       "marcus@creativeagency.com"
+  role        "Lead Developer"
+  skills      "React", "Next.js", "TypeScript", "Node.js", "GraphQL"
+  rate        85
+  capacity    40
+  active      true
+  middleName  "Antonio"
+
+[person:emma:001]
+  type        "Person"
+  name        "Emma Thompson"
+  email       "emma@creativeagency.com"
+  role        "UI/UX Designer"
+  skills      "Figma", "UI Design", "UX Research", "Prototyping", "Design Systems"
+  rate        75
+  capacity    32
+  active      true
+  middleName  null
+
+[person:alex:001]
+  type        "Person"
+  name        "Alex Kumar"
+  email       "alex@techstart.example.com"
+  role        "CTO & Founder"
+  skills      "AI/ML", "Product Strategy", "Leadership"
+  rate        120
+  capacity    20
+  active      true
+  middleName  null
+
+// ── Organizations ───────────────────────────────────────────────────────────
+
+[org:techstart:001]
+  type         "Organization"
+  name         "TechStart Inc."
+  industry     "Technology"
+  website      "https://techstart.example.com"
+  founded      "2023"
+  size         "11-50"
+  publiclyHeld false
+
+[org:creative-agency:001]
+  type         "Organization"
+  name         "Creative Agency"
+  industry     "Design & Development"
+  website      "https://creativeagency.com"
+  founded      "2015"
+  size         "1-10"
+  publiclyHeld false
+
+// ── Links ───────────────────────────────────────────────────────────────────
+
+// One-to-one: organization → primary contact
+(org:techstart:001         primaryContact  person:alex:001)
+(org:creative-agency:001   primaryContact  person:sarah)
+
+// One-to-many: multiple people work for the same org
+(person:sarah        worksFor  org:creative-agency:001)
+(person:marcus:001   worksFor  org:creative-agency:001)
+(person:emma:001     worksFor  org:creative-agency:001)
+(person:alex:001     worksFor  org:techstart:001)
+
+// Many-to-many: people can mentor each other across orgs
+(person:sarah        mentors   person:emma:001)
+(person:marcus:001   mentors   person:emma:001)
+(person:alex:001     mentors   person:marcus:001)
+
+// Cross-reference: org is a client of another org
+(org:techstart:001   clientOf  org:creative-agency:001)

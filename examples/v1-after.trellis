@@ -1,0 +1,70 @@
+// v1-after.trellis — Versioning example: the "after" state
+//
+// Changes from v1-before.trellis:
+//   1. Sarah got promoted (role changed)
+//   2. Sarah got a raise (rate changed)
+//   3. Marcus got a new skill fact (fact added)
+//   4. Homepage task completed (status changed, completedDate added)
+//   5. Blog task reassigned (link changed)
+//   6. New team member added (entity added)
+//   7. Budget increased (value changed)
+//
+// Run: diff v1-before.trellis v1-after.trellis
+
+@namespace entities https://trellis.computer/ns/entities
+
+// ── Project ─────────────────────────────────────────────────────────────────
+
+[proj:portfolio:001  type      "Project"]
+[proj:portfolio:001  name      "TechStart Portfolio"]
+[proj:portfolio:001  status    "active"]
+[proj:portfolio:001  budget    42000]
+[proj:portfolio:001  priority  "high"]
+
+// ── Team ────────────────────────────────────────────────────────────────────
+
+[person:sarah:001   type  "Person"]
+[person:sarah:001   name  "Sarah Chen"]
+[person:sarah:001   role  "Senior Project Manager"]
+[person:sarah:001   rate  105]
+
+[person:marcus:001  type    "Person"]
+[person:marcus:001  name    "Marcus Rodriguez"]
+[person:marcus:001  role    "Lead Developer"]
+[person:marcus:001  rate    85]
+[person:marcus:001  skills  "GraphQL"]
+
+[person:emma:001    type  "Person"]
+[person:emma:001    name  "Emma Thompson"]
+[person:emma:001    role  "UI/UX Designer"]
+[person:emma:001    rate  75]
+
+[person:james:001   type  "Person"]
+[person:james:001   name  "James Park"]
+[person:james:001   role  "Junior Developer"]
+[person:james:001   rate  55]
+
+// ── Tasks ───────────────────────────────────────────────────────────────────
+
+[task:homepage:001   type           "Task"]
+[task:homepage:001   title          "Homepage Layout"]
+[task:homepage:001   status         "done"]
+[task:homepage:001   priority       "high"]
+[task:homepage:001   points         8]
+[task:homepage:001   completedDate  "2024-03-14"]
+
+[task:blog:001       type      "Task"]
+[task:blog:001       title     "Blog Integration"]
+[task:blog:001       status    "in-progress"]
+[task:blog:001       priority  "medium"]
+[task:blog:001       points    5]
+
+// ── Links ───────────────────────────────────────────────────────────────────
+
+(person:sarah:001    worksFor  org:creative-agency:001)
+(person:marcus:001   worksFor  org:creative-agency:001)
+(person:emma:001     worksFor  org:creative-agency:001)
+(person:james:001    worksFor  org:creative-agency:001)
+(proj:portfolio:001  lead      person:sarah:001)
+(task:homepage:001   assignee  person:marcus:001)
+(task:blog:001       assignee  person:james:001)

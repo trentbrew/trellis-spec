@@ -1,0 +1,182 @@
+// schema.trellis — Covers: Schema (type definitions + property constraints)
+//
+// Demonstrates how schemas can be expressed as Trellis data.
+// A schema is itself a .trellis file describing types and their constraints.
+// Tooling reads these to validate data files; the parser treats them as regular facts.
+
+@namespace schema https://trellis.computer/ns/schema
+
+// ── Type Definitions ────────────────────────────────────────────────────────
+//
+// Each type is an entity. Its attributes describe the type's properties.
+
+[type:Person]
+  type          "Type"
+  label         "Person"
+  description   "A human individual in the system"
+  plural        "People"
+  icon          "user"
+
+[type:Organization]
+  type          "Type"
+  label         "Organization"
+  description   "A company, agency, or group"
+  plural        "Organizations"
+  icon          "building"
+
+[type:Project]
+  type          "Type"
+  label         "Project"
+  description   "A bounded work effort with a goal and timeline"
+  plural        "Projects"
+  icon          "folder"
+
+[type:Task]
+  type          "Type"
+  label         "Task"
+  description   "A unit of work assigned to a person"
+  plural        "Tasks"
+  icon          "check-square"
+
+[type:Milestone]
+  type          "Type"
+  label         "Milestone"
+  description   "A significant checkpoint in a project"
+  plural        "Milestones"
+  icon          "flag"
+
+// ── Property Definitions ────────────────────────────────────────────────────
+//
+// Properties describe what attributes a type can have.
+
+[prop:name]
+  type        "Property"
+  label       "Name"
+  dataType    "string"
+  required    true
+  minLength   1
+  maxLength   256
+  (appliesTo  type:Person)
+  (appliesTo  type:Organization)
+  (appliesTo  type:Project)
+
+[prop:email]
+  type        "Property"
+  label       "Email"
+  dataType    "string"
+  required    false
+  pattern     "^[^@]+@[^@]+\\.[^@]+$"    // basic email pattern
+  (appliesTo  type:Person)
+
+[prop:rate]
+  type        "Property"
+  label       "Hourly Rate"
+  dataType    "number"
+  required    false
+  min         0
+  max         1000
+  (appliesTo  type:Person)
+
+[prop:active]
+  type        "Property"
+  label       "Active"
+  dataType    "boolean"
+  required    true
+  default     true
+  (appliesTo  type:Person)
+  (appliesTo  type:Organization)
+
+[prop:status]
+  type         "Property"
+  label        "Status"
+  dataType     "string"
+  required     true
+  enumValues   "active", "completed", "cancelled", "paused"
+  (appliesTo   type:Project)
+
+[prop:taskStatus]
+  type         "Property"
+  label        "Task Status"
+  dataType     "string"
+  required     true
+  enumValues   "todo", "in-progress", "done", "blocked"
+  (appliesTo   type:Task)
+
+[prop:budget]
+  type        "Property"
+  label       "Budget"
+  dataType    "number"
+  required    false
+  min         0
+  (appliesTo  type:Project)
+
+[prop:points]
+  type        "Property"
+  label       "Story Points"
+  dataType    "number"
+  required    false
+  min         0
+  max         100
+  (appliesTo  type:Task)
+
+[prop:skills]
+  type        "Property"
+  label       "Skills"
+  dataType    "string"
+  required    false
+  multiValue  true               // allows multiple facts with same attribute
+  (appliesTo  type:Person)
+
+[prop:dueDate]
+  type        "Property"
+  label       "Due Date"
+  dataType    "string"
+  required    false
+  pattern     "^\\d{4}-\\d{2}-\\d{2}$"   // ISO date
+  (appliesTo  type:Task)
+  (appliesTo  type:Milestone)
+
+// ── Link Definitions ────────────────────────────────────────────────────────
+//
+// Links describe valid relationships between types.
+
+[link:worksFor]
+  type         "LinkDefinition"
+  label        "Works For"
+  cardinality  "many-to-one"           // each person works for one org
+  required     false
+  (sourceType  type:Person)
+  (targetType  type:Organization)
+
+[link:assignee]
+  type         "LinkDefinition"
+  label        "Assignee"
+  cardinality  "many-to-one"           // each task has one assignee
+  required     true
+  (sourceType  type:Task)
+  (targetType  type:Person)
+
+[link:project]
+  type         "LinkDefinition"
+  label        "Project"
+  cardinality  "many-to-one"
+  required     true
+  (sourceType  type:Task)
+  (targetType  type:Project)
+  (sourceType  type:Milestone)
+
+[link:milestone]
+  type         "LinkDefinition"
+  label        "Milestone"
+  cardinality  "many-to-one"
+  required     false
+  (sourceType  type:Task)
+  (targetType  type:Milestone)
+
+[link:blockedBy]
+  type         "LinkDefinition"
+  label        "Blocked By"
+  cardinality  "many-to-many"          // tasks can block multiple tasks
+  required     false
+  (sourceType  type:Task)
+  (targetType  type:Task)

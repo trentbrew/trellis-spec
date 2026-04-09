@@ -1,0 +1,172 @@
+// agent-trace.trellis — Covers: Domains (agent memory / decision trace)
+//
+// Demonstrates Trellis as a durable memory format for AI agents.
+// Each decision, tool call, and memory fragment is an entity in the graph.
+
+@namespace agent https://trellis.computer/ns/agent
+
+// ── Agent Identity ──────────────────────────────────────────────────────────
+
+[agent:cascade:001]
+  type        "Agent"
+  name        "Cascade"
+  model       "claude-sonnet-4-20250514"
+  version     "4.1"
+  createdAt   "2024-03-15T09:00:00Z"
+
+// ── Session ─────────────────────────────────────────────────────────────────
+
+[session:sess-001]
+  type        "Session"
+  startedAt   "2024-03-15T09:05:00Z"
+  endedAt     null                        // session still active
+  status      "active"
+  taskSummary "Refactor authentication module to use JWT"
+  (agent  agent:cascade:001)
+
+// ── Decision Traces ─────────────────────────────────────────────────────────
+//
+// Each decision records: what the agent decided, why, what it considered,
+// and what happened as a result.
+
+[decision:dec-001]
+  type        "Decision"
+  timestamp   "2024-03-15T09:05:30Z"
+  action      "read_file"
+  target      "src/auth/middleware.ts"
+  rationale   "Need to understand current auth implementation before proposing changes"
+  confidence  0.95
+  outcome     "success"
+  durationMs  120
+  (session  session:sess-001)
+  (agent    agent:cascade:001)
+
+[decision:dec-002]
+  type        "Decision"
+  timestamp   "2024-03-15T09:06:00Z"
+  action      "read_file"
+  target      "src/auth/types.ts"
+  rationale   "Auth types will reveal the current session model and what needs to change for JWT"
+  confidence  0.90
+  outcome     "success"
+  durationMs  85
+  (session    session:sess-001)
+  (agent      agent:cascade:001)
+  (dependsOn  decision:dec-001)
+
+[decision:dec-003]
+  type        "Decision"
+  timestamp   "2024-03-15T09:07:00Z"
+  action      "branch_create"
+  target      "feature/jwt-auth"
+  rationale   "Creating a safe exploration branch before making breaking changes to auth"
+  confidence  0.99
+  outcome     "success"
+  durationMs  340
+  (session    session:sess-001)
+  (agent      agent:cascade:001)
+  (dependsOn  decision:dec-002)
+
+[decision:dec-004]
+  type          "Decision"
+  timestamp     "2024-03-15T09:08:00Z"
+  action        "edit_file"
+  target        "src/auth/middleware.ts"
+  rationale     "Replace session-cookie auth with JWT bearer token validation"
+  confidence    0.85
+  outcome       "success"
+  durationMs    1200
+  linesChanged  47
+  (session    session:sess-001)
+  (agent      agent:cascade:001)
+  (dependsOn  decision:dec-003)
+
+[decision:dec-005]
+  type        "Decision"
+  timestamp   "2024-03-15T09:10:00Z"
+  action      "run_tests"
+  target      "test/auth/**"
+  rationale   "Verify JWT changes don't break existing auth tests before proceeding"
+  confidence  0.80
+  outcome     "partial_failure"
+  durationMs  4500
+  failedTests 2
+  passedTests 14
+  (session    session:sess-001)
+  (agent      agent:cascade:001)
+  (dependsOn  decision:dec-004)
+
+[decision:dec-006]
+  type        "Decision"
+  timestamp   "2024-03-15T09:11:00Z"
+  action      "edit_file"
+  target      "test/auth/middleware.test.ts"
+  rationale   "Two tests assumed cookie-based sessions. Updating to use Authorization header with JWT"
+  confidence  0.92
+  outcome     "success"
+  durationMs  800
+  (session    session:sess-001)
+  (agent      agent:cascade:001)
+  (dependsOn  decision:dec-005)
+
+// ── Memory Fragments ────────────────────────────────────────────────────────
+//
+// Long-term observations the agent stores for future retrieval.
+
+[memory:mem-001]
+  type        "Memory"
+  kind        "observation"
+  createdAt   "2024-03-15T09:06:30Z"
+  content     "The auth module uses express-session with Redis store. Session IDs are stored in httpOnly cookies."
+  confidence  0.95
+  accessCount 3
+  lastAccessed "2024-03-15T09:08:00Z"
+  (session  session:sess-001)
+  (agent    agent:cascade:001)
+  (source   decision:dec-001)
+
+[memory:mem-002]
+  type        "Memory"
+  kind        "observation"
+  createdAt   "2024-03-15T09:06:45Z"
+  content     "AuthUser type has sessionId field that will need to be replaced with tokenPayload for JWT"
+  confidence  0.90
+  accessCount 2
+  lastAccessed "2024-03-15T09:08:00Z"
+  (session  session:sess-001)
+  (agent    agent:cascade:001)
+  (source   decision:dec-002)
+
+[memory:mem-003]
+  type        "Memory"
+  kind        "lesson"
+  createdAt   "2024-03-15T09:10:30Z"
+  content     "When migrating from session-based to JWT auth, update test fixtures first to avoid cascading failures"
+  confidence  0.88
+  accessCount 0
+  lastAccessed null
+  (session  session:sess-001)
+  (agent    agent:cascade:001)
+  (source   decision:dec-005)
+
+// ── Alternatives Considered ─────────────────────────────────────────────────
+//
+// Paths not taken, preserved for future context.
+
+[alternative:alt-001]
+  type        "Alternative"
+  timestamp   "2024-03-15T09:07:30Z"
+  action      "edit_file"
+  target      "src/auth/middleware.ts"
+  description "Use passport-jwt strategy instead of hand-rolled JWT validation"
+  rejectedBecause "Adds unnecessary dependency; project already has jsonwebtoken. Hand-rolled approach is simpler and more auditable."
+  (decision  decision:dec-004)
+
+[alternative:alt-002]
+  type        "Alternative"
+  timestamp   "2024-03-15T09:07:30Z"
+  action      "edit_file"
+  target      "src/auth/middleware.ts"
+  description "Dual-mode auth supporting both cookies and JWT during migration"
+  rejectedBecause "Increases complexity. Clean cut-over is safer since this is an internal API with no external consumers yet."
+  (decision  decision:dec-004)

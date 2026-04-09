@@ -27,14 +27,19 @@ This spec exists separately from any runtime, framework, or application built on
 
 ## Examples
 
-The `examples/` directory contains `.trellis` files ported from real-world usage in [Filegraph](https://github.com/trentbrew/filegraph-desktop), a local-first semantic workspace.
+The `examples/` directory contains specimen files covering every corner of the format: primitives, identity patterns, link topologies, schema definitions, unicode, versioning diffs, and a 10k-fact stress test.
 
-| File                                                        | Description                    | Spec version |
-| ----------------------------------------------------------- | ------------------------------ | :----------: |
-| [`hello-world.trellis`](./examples/hello-world.trellis)     | Minimal valid file             |     v1.0     |
-| [`people.trellis`](./examples/people.trellis)               | People and organizations       |     v1.0     |
-| [`project-graph.trellis`](./examples/project-graph.trellis) | Full project domain with links |     v1.0     |
-| [`block-syntax.trellis`](./examples/block-syntax.trellis)   | Same data using block syntax   |     v1.1     |
+| File                                                    | Covers                                                                                   | Spec |
+| ------------------------------------------------------- | ---------------------------------------------------------------------------------------- | :--: |
+| [`hello.trellis`](./examples/hello.trellis)             | Minimal valid file                                                                       | v1.0 |
+| [`contacts.trellis`](./examples/contacts.trellis)       | All value types, ID forms, link patterns (1:1, 1:N, M:N), inline comments, null, @schema | v1.1 |
+| [`tasks.trellis`](./examples/tasks.trellis)             | Project → milestone → task hierarchy, events, @import                                    | v1.1 |
+| [`agent-trace.trellis`](./examples/agent-trace.trellis) | AI agent decisions, memory fragments, alternatives considered                            | v1.1 |
+| [`schema.trellis`](./examples/schema.trellis)           | Type definitions, property constraints, link definitions                                 | v1.1 |
+| [`v1-before.trellis`](./examples/v1-before.trellis)     | Diff pair — the "before" state                                                           | v1.0 |
+| [`v1-after.trellis`](./examples/v1-after.trellis)       | Diff pair — add/change/remove facts                                                      | v1.0 |
+| [`unicode.trellis`](./examples/unicode.trellis)         | CJK, Arabic, Hebrew, Cyrillic, emoji, escape sequences                                   | v1.1 |
+| [`bench.trellis`](./examples/bench.trellis)             | 10,000 facts + 2,000 links for parser stress testing                                     | v1.0 |
 
 ## How to read a `.trellis` file
 
@@ -42,8 +47,11 @@ No tools needed. The rules fit in working memory:
 
 - **`[entity attr value]`** — a fact. "This entity has this attribute with this value."
 - **`(entity rel entity)`** — a link. "This entity is related to that entity."
-- **`// text`** — a comment.
-- **`@namespace`** — declares a namespace prefix for the file.
+- **`// text`** — a comment (full-line or inline after a statement).
+- **`@namespace`** — declares a namespace prefix.
+- **`@schema`** — references a schema definition.
+- **`@import`** — includes another `.trellis` file by reference.
+- **`null`** — explicitly absent value.
 
 Entity IDs are human-readable: `person:sarah`, `proj:website:001`, `org:acme`. The ID _is_ the description.
 

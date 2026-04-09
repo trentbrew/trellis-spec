@@ -1,0 +1,54 @@
+// v1-before.trellis — Versioning example: the "before" state
+//
+// Used with v1-after.trellis to demonstrate diff-friendliness.
+// Run: diff v1-before.trellis v1-after.trellis
+
+@namespace entities https://trellis.computer/ns/entities
+
+// ── Project ─────────────────────────────────────────────────────────────────
+
+[proj:portfolio:001  type      "Project"]
+[proj:portfolio:001  name      "TechStart Portfolio"]
+[proj:portfolio:001  status    "active"]
+[proj:portfolio:001  budget    35000]
+[proj:portfolio:001  priority  "high"]
+
+// ── Team ────────────────────────────────────────────────────────────────────
+
+[person:sarah:001   type  "Person"]
+[person:sarah:001   name  "Sarah Chen"]
+[person:sarah:001   role  "Project Manager"]
+[person:sarah:001   rate  95]
+
+[person:marcus:001  type  "Person"]
+[person:marcus:001  name  "Marcus Rodriguez"]
+[person:marcus:001  role  "Lead Developer"]
+[person:marcus:001  rate  85]
+
+[person:emma:001    type  "Person"]
+[person:emma:001    name  "Emma Thompson"]
+[person:emma:001    role  "UI/UX Designer"]
+[person:emma:001    rate  75]
+
+// ── Tasks ───────────────────────────────────────────────────────────────────
+
+[task:homepage:001   type      "Task"]
+[task:homepage:001   title     "Homepage Layout"]
+[task:homepage:001   status    "in-progress"]
+[task:homepage:001   priority  "high"]
+[task:homepage:001   points    8]
+
+[task:blog:001       type      "Task"]
+[task:blog:001       title     "Blog Integration"]
+[task:blog:001       status    "todo"]
+[task:blog:001       priority  "low"]
+[task:blog:001       points    5]
+
+// ── Links ───────────────────────────────────────────────────────────────────
+
+(person:sarah:001    worksFor  org:creative-agency:001)
+(person:marcus:001   worksFor  org:creative-agency:001)
+(person:emma:001     worksFor  org:creative-agency:001)
+(proj:portfolio:001  lead      person:sarah:001)
+(task:homepage:001   assignee  person:marcus:001)
+(task:blog:001       assignee  person:marcus:001)

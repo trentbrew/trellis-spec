@@ -26,22 +26,26 @@ A `.trellis` file is a sequence of **statements**. Each statement is one of: a n
 
 ```
 file         := statement*
-statement    := namespace | fact | link | comment | blank
+statement    := namespace | schema | import | fact | link | comment | blank
 
 namespace    := '@namespace' WS prefix WS iri
-fact         := '[' WS entity WS attr WS value WS ']'
-link         := '(' WS entity WS attr WS entity WS ')'
+schema       := '@schema' WS iri
+import       := '@import' WS path
+fact         := '[' WS entity WS attr WS value WS ']' inline-comment?
+link         := '(' WS entity WS attr WS entity WS ')' inline-comment?
 comment      := WS? '//' any-char*
+inline-comment := WS '//' any-char*
 blank        := WS?
 
 entity       := namespace-prefix ':' slug (':' index)?
 attr         := quoted-string | bare-word
-value        := quoted-string | number | boolean
+value        := quoted-string | number | boolean | null
 
 quoted-string := '"' (escaped-char | [^"\\])* '"'
 bare-word     := [a-zA-Z_] [a-zA-Z0-9_./-]*
 number        := '-'? [0-9]+ ('.' [0-9]+)?
 boolean       := 'true' | 'false'
+null          := 'null'
 
 namespace-prefix := [a-zA-Z] [a-zA-Z0-9-]*
 slug             := [a-z0-9] [a-z0-9-]*
@@ -64,47 +68,91 @@ WS           := [ \t]+
 A namespace declaration binds a short prefix to a full IRI. This makes the file self-describing — a reader can resolve entity ID prefixes without knowing the filesystem layout.
 
 **Rules:**
+
 - Namespace declarations MUST appear before any facts or links.
 - Multiple namespace declarations are allowed.
 - Namespace declarations are OPTIONAL. Entity IDs are valid without them.
 
-### 3.2 Fact
+### 3.2 Schema Declaration
+
+```trellis
+@schema https://trellis.computer/schemas/project.trellis
+@schema ./schemas/contacts.trellis
+```
+
+A schema declaration references a schema definition that describes the types and constraints for entities in this file. Schema declarations are **metadata** — they inform tooling but do not change parsing behavior.
+
+**Rules:**
+
+- Schema declarations MUST appear in the header (before facts or links).
+- Multiple schema declarations are allowed (a file may conform to multiple schemas).
+- Schema enforcement is OPTIONAL and tool-dependent.
+
+### 3.3 Import Declaration
+
+```trellis
+@import ./people.trellis
+@import ../shared/organizations.trellis
+```
+
+An import declaration includes the contents of another `.trellis` file by reference. Conceptually, the imported file's facts, links, and namespaces are merged into the current file.
+
+**Rules:**
+
+- Import declarations MUST appear in the header (before facts or links).
+- Import paths are relative to the importing file.
+- Circular imports are a parse error.
+- Import resolution is OPTIONAL — parsers MAY ignore imports and treat the file standalone.
+
+### 3.4 Fact
 
 ```trellis
 [person:sarah  "name"  "Sarah Chen"]
 ```
 
-A fact asserts: *"This entity has this attribute with this value."*
+A fact asserts: _"This entity has this attribute with this value."_
 
 A fact is enclosed in square brackets `[ ]` and contains exactly three terms:
+
 1. **Entity** — the subject. An entity ID.
 2. **Attribute** — the property name. A quoted string or bare word.
-3. **Value** — the property value. A quoted string, number, or boolean.
+3. **Value** — the property value. A quoted string, number, boolean, or null.
 
-### 3.3 Link
+### 3.5 Link
 
 ```trellis
 (person:sarah  "worksFor"  org:acme)
 ```
 
-A link asserts: *"This entity has this relationship with that entity."*
+A link asserts: _"This entity has this relationship with that entity."_
 
 A link is enclosed in parentheses `( )` and contains exactly three terms:
+
 1. **Source entity** — the subject. An entity ID.
 2. **Attribute** — the relationship type. A quoted string or bare word.
 3. **Target entity** — the object. An entity ID.
 
 The difference between a fact and a link: a fact's third term is a **value** (string, number, boolean). A link's third term is an **entity ID**.
 
-### 3.4 Comment
+### 3.6 Comment
 
 ```trellis
 // This is a comment
 ```
 
-Comments begin with `//` and extend to the end of the line. They are ignored by parsers. Comments MAY appear on their own line or after a statement (inline comments are NOT supported in v1.0 to keep line-by-line parsing trivial).
+Comments begin with `//` and extend to the end of the line. They are ignored by parsers.
 
-### 3.5 Blank Line
+Comments can appear on their own line or **inline** after a statement:
+
+```trellis
+// Full-line comment
+[person:sarah  "name"  "Sarah Chen"]  // inline comment
+(person:sarah  "worksFor"  org:acme)   // inline comment on a link
+```
+
+Inline comments are everything after `//` on the same line, following a complete statement. The parser MUST ignore them.
+
+### 3.7 Blank Line
 
 Blank lines (empty or whitespace-only) are ignored. Use them freely to group related statements for readability.
 
@@ -120,6 +168,7 @@ namespace:slug:index
 ```
 
 **Examples:**
+
 ```
 person:sarah
 person:sarah:001
@@ -130,12 +179,14 @@ ms:discovery:001
 ```
 
 **Rules:**
+
 - The **namespace** is a short prefix that categorizes the entity (`person`, `org`, `proj`, `task`, `ms`).
 - The **slug** is a kebab-case identifier within the namespace.
 - The **index** is an optional numeric suffix for disambiguation. When present, it SHOULD be zero-padded (e.g., `001`).
 - Entity IDs are case-sensitive. `person:Sarah` and `person:sarah` are different entities.
 
 **Conventions** (not enforced by the grammar):
+
 - Use lowercase slugs: `person:sarah`, not `person:Sarah`.
 - Use kebab-case for multi-word slugs: `org:creative-agency`, not `org:creativeAgency`.
 - Use the index when multiple entities might share a slug: `task:design:001`, `task:design:002`.
@@ -152,6 +203,7 @@ ms:discovery:001
 ```
 
 Strings are enclosed in double quotes. Standard escape sequences are supported:
+
 - `\"` — literal double quote
 - `\\` — literal backslash
 - `\n` — newline
@@ -175,6 +227,29 @@ Numbers are bare (unquoted). Integers and floating-point are both supported. Neg
 ```
 
 Booleans are the bare words `true` and `false`.
+
+### 5.4 Null
+
+```trellis
+[person:sarah  "middleName"  null]
+[task:design   "completedDate"  null]
+```
+
+The bare word `null` represents the absence of a value. Use it to explicitly state that an attribute has no value, as opposed to omitting the fact entirely (which is silent).
+
+### 5.5 Timestamps
+
+Timestamps are represented as ISO 8601 strings:
+
+```trellis
+[task:design  "dueDate"      "2024-03-15"]
+[task:design  "createdAt"    "2024-01-10T09:30:00Z"]
+[task:design  "completedAt"  "2024-03-14T17:45:00-07:00"]
+```
+
+There is no dedicated timestamp type. Dates and datetimes are quoted strings. Parsers MAY recognize ISO 8601 patterns for downstream type coercion, but this is not required.
+
+**Convention:** Use `"YYYY-MM-DD"` for dates, `"YYYY-MM-DDThh:mm:ssZ"` for datetimes.
 
 ---
 
@@ -347,9 +422,8 @@ The following are explicitly **out of scope** for v1.0:
 
 - **Block syntax** — grouping attributes under an entity header (see [SPEC-v1.1](./SPEC-v1.1.md))
 - **Inline queries** — embedding TQL queries in data files
-- **Imports** — `@import` directives to include other `.trellis` files
-- **Schema declarations** — defining types, constraints, or cardinality
-- **Inline comments** — comments after a statement on the same line
+- **Schema enforcement** — validating facts against schema constraints (schemas can be declared but not enforced)
+- **Import resolution** — actually loading imported files (imports can be declared but resolution is tool-dependent)
 - **Nested values** — objects or arrays as values (use multiple facts instead)
 
 These may be addressed in future versions. The v1.0 grammar is intentionally minimal: every feature that can be deferred, is deferred.
@@ -370,12 +444,12 @@ Until registered, `text/plain` is acceptable.
 
 ## 11. Comparison to Other Formats
 
-| Property | CSV | JSON | JSON-LD | N-Triples | `.trellis` |
-|---|---|---|---|---|---|
-| Human-writable without tools | Yes | Mostly | No | Mostly | Yes |
-| Represents relationships | No | Embedded | Yes | Yes | Yes |
-| Queryable without runtime | No | No | No | No | With TQL |
-| Cat-safe | Yes | No | No | Yes | Yes |
-| Grep-safe | Row-level | No | No | Yes | Yes |
-| Self-describing | Header row | Keys | `@context` | IRIs | Entity IDs |
-| Cognitive cost to produce | Very low | Low | High | Medium | Low |
+| Property                     | CSV        | JSON     | JSON-LD    | N-Triples | `.trellis` |
+| ---------------------------- | ---------- | -------- | ---------- | --------- | ---------- |
+| Human-writable without tools | Yes        | Mostly   | No         | Mostly    | Yes        |
+| Represents relationships     | No         | Embedded | Yes        | Yes       | Yes        |
+| Queryable without runtime    | No         | No       | No         | No        | With TQL   |
+| Cat-safe                     | Yes        | No       | No         | Yes       | Yes        |
+| Grep-safe                    | Row-level  | No       | No         | Yes       | Yes        |
+| Self-describing              | Header row | Keys     | `@context` | IRIs      | Entity IDs |
+| Cognitive cost to produce    | Very low   | Low      | High       | Medium    | Low        |
