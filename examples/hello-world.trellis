@@ -1,0 +1,4 @@
+// The simplest possible .trellis file.
+// One entity. One fact. One line.
+
+[person:sarah  "name"  "Sarah Chen"]

@@ -1,0 +1,78 @@
+// People and organizations — flat triples (v1.0)
+//
+// Ported from Filegraph's @entities/people.data and
+// @entities/organizations.data demo files.
+
+@namespace entities https://trellis.computer/ns/entities
+
+// ── People ──────────────────────────────────────────────
+
+[person:sarah:001  "type"        "Person"]
+[person:sarah:001  "name"        "Sarah Chen"]
+[person:sarah:001  "email"       "sarah@creativeagency.com"]
+[person:sarah:001  "role"        "Project Manager"]
+[person:sarah:001  "skills"      "Project Management"]
+[person:sarah:001  "skills"      "Client Relations"]
+[person:sarah:001  "skills"      "Agile"]
+[person:sarah:001  "skills"      "Scrum"]
+[person:sarah:001  "rate"        95]
+[person:sarah:001  "capacity"    40]
+
+[person:marcus:001  "type"       "Person"]
+[person:marcus:001  "name"       "Marcus Rodriguez"]
+[person:marcus:001  "email"      "marcus@creativeagency.com"]
+[person:marcus:001  "role"       "Lead Developer"]
+[person:marcus:001  "skills"     "React"]
+[person:marcus:001  "skills"     "Next.js"]
+[person:marcus:001  "skills"     "TypeScript"]
+[person:marcus:001  "skills"     "Node.js"]
+[person:marcus:001  "rate"       85]
+[person:marcus:001  "capacity"   40]
+
+[person:emma:001  "type"         "Person"]
+[person:emma:001  "name"         "Emma Thompson"]
+[person:emma:001  "email"        "emma@creativeagency.com"]
+[person:emma:001  "role"         "UI/UX Designer"]
+[person:emma:001  "skills"       "Figma"]
+[person:emma:001  "skills"       "UI Design"]
+[person:emma:001  "skills"       "UX Research"]
+[person:emma:001  "skills"       "Prototyping"]
+[person:emma:001  "skills"       "Design Systems"]
+[person:emma:001  "rate"         75]
+[person:emma:001  "capacity"     32]
+
+[person:alex:001  "type"         "Person"]
+[person:alex:001  "name"         "Alex Kumar"]
+[person:alex:001  "email"        "alex@techstart.example.com"]
+[person:alex:001  "role"         "CTO & Founder"]
+[person:alex:001  "skills"       "AI/ML"]
+[person:alex:001  "skills"       "Product Strategy"]
+[person:alex:001  "skills"       "Leadership"]
+[person:alex:001  "rate"         120]
+[person:alex:001  "capacity"     20]
+
+// ── Organizations ───────────────────────────────────────
+
+[org:techstart:001  "type"       "Organization"]
+[org:techstart:001  "name"       "TechStart Inc."]
+[org:techstart:001  "industry"   "Technology"]
+[org:techstart:001  "website"    "https://techstart.example.com"]
+[org:techstart:001  "founded"    "2023"]
+[org:techstart:001  "size"       "11-50"]
+
+[org:creative-agency:001  "type"       "Organization"]
+[org:creative-agency:001  "name"       "Creative Agency"]
+[org:creative-agency:001  "industry"   "Design & Development"]
+[org:creative-agency:001  "website"    "https://creativeagency.com"]
+[org:creative-agency:001  "founded"    "2015"]
+[org:creative-agency:001  "size"       "1-10"]
+
+// ── Relationships ───────────────────────────────────────
+
+(person:sarah:001   "worksFor"        org:creative-agency:001)
+(person:marcus:001  "worksFor"        org:creative-agency:001)
+(person:emma:001    "worksFor"        org:creative-agency:001)
+(person:alex:001    "worksFor"        org:techstart:001)
+
+(org:techstart:001         "primaryContact"  person:alex:001)
+(org:creative-agency:001   "primaryContact"  person:sarah:001)
